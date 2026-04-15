@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}All Products{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="list-group shadow-sm">
+            <h5 class="list-group-item bg-light">Categories</h5>
+            <a href="{% url 'store:product_list' %}" class="list-group-item list-group-item-action {% if not category %}active{% endif %}">All</a>
+            {% for c in categories %}
+                <a href="{% url 'store:product_list_by_category' c.slug %}" 
+                   class="list-group-item list-group-item-action {% if category.slug == c.slug %}active{% endif %}">
+                    {{ c.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-md-9">
+    <div class="row">
+        {% for product in products %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    
+                    <a href="{% url 'store:product_detail' product.id product.slug %}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top p-3" alt="{{ product.name }}" style="height: 200px; object-fit: contain;">
+                        {% endif %}
+                    </a>
+
+                    <div class="card-body text-center">
+                        <a href="{% url 'store:product_detail' product.id product.slug %}" class="text-decoration-none text-dark">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                        </a>
+                        
+                        <p class="text-success fw-bold">${{ product.price }}</p>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'store:cart_add' product.id %}" class="btn btn-warning">Add to Cart</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+</div>
+{% endblock %}

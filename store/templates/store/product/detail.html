@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row bg-white p-4 shadow-sm rounded">
+    <div class="col-md-6 text-center">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}" style="max-height: 500px;">
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}">Shop</a></li>
+                <li class="breadcrumb-item active">{{ product.category.name }}</li>
+            </ol>
+        </nav>
+        
+        <h1 class="display-5 fw-bold">{{ product.name }}</h1>
+        <hr>
+        <h2 class="text-success mb-3">${{ product.price }}</h2>
+        <p class="lead text-muted">{{ product.description }}</p>
+        
+        <div class="mt-4">
+            <a href="{% url 'store:cart_add' product.id %}" class="btn btn-warning btn-lg px-5 fw-bold">Add to Cart</a>
+        </div>
+
+        <div class="mt-4 p-3 bg-light border rounded">
+            <small class="text-muted d-block">✓ In Stock: {{ product.stock }} items</small>
+            <small class="text-muted d-block">✓ Free delivery available</small>
+        </div>
+    </div>
+</div>
+<hr class="my-5">
+
+<div class="row">
+    <div class="col-md-6">
+        <h3 class="mb-4">Customer Reviews</h3>
+        {% for review in reviews %}
+            <div class="card mb-3 shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <strong class="text-primary">{{ review.user.username }}</strong>
+                        <span class="text-warning">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                    <p class="mt-2 mb-1">{{ review.content }}</p>
+                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">No reviews yet. Be the first to review this product!</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+        <h3 class="mb-4">Leave a Review</h3>
+        {% if user.is_authenticated %}
+            <div class="card p-3 shadow-sm">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                Please <a href="{% url 'login' %}">login</a> to leave a review.
+            </div>
+        {% endif %}
+    </div>
+    <hr class="my-5">
+<h3 class="mb-4">You May Also Like</h3>
+<div class="row">
+    {% for related in related_products %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                {% if related.image %}
+                    <img src="{{ related.image.url }}" class="card-img-top p-2" alt="{{ related.name }}" style="height: 150px; object-fit: contain;">
+                {% endif %}
+                <div class="card-body text-center">
+                    <h6 class="card-title">{{ related.name }}</h6>
+                    <p class="text-success small fw-bold">${{ related.price }}</p>
+                    <a href="{% url 'store:product_detail' related.id related.slug %}" class="btn btn-outline-primary btn-sm">View Item</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">No related products found.</p>
+    {% endfor %}
+</div>
+</div>
+{% endblock %}
